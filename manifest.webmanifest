@@ -1,0 +1,44 @@
+{
+  "name": "Les séances du mois béni de Ramadân — Cheikh Sâlih Al-Fawzân",
+  "short_name": "Ramadân",
+  "description": "Traduction française intégrale de « Majâlis Chahr Ramadân al-Mubârak » suivi d'« Ithâf Ahl al-Îmân bi-Durûs Chahr Ramadân » (Cheikh Sâlih Al-Fawzân), lisible hors connexion.",
+  "lang": "fr",
+  "dir": "ltr",
+  "id": "./",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "theme_color": "#1f5f55",
+  "background_color": "#f6f1e7",
+  "categories": [
+    "books",
+    "education"
+  ],
+  "icons": [
+    {
+      "src": "assets/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/icons/icon-maskable-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "assets/icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
