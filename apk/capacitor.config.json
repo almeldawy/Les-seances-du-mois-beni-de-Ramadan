@@ -1,0 +1,9 @@
+{
+  "appId": "fr.almeldawy.majalisramadan",
+  "appName": "Séances de Ramadân",
+  "webDir": "www",
+  "android": {
+    "adjustMarginsForEdgeToEdge": "force",
+    "backgroundColor": "#f7f3ea"
+  }
+}
