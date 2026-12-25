@@ -9,6 +9,8 @@ const S = (() => { let d = {}; try { d = JSON.parse(localStorage.getItem(K) || '
 function save(){ try { localStorage.setItem(K, JSON.stringify(S)); } catch (e) {} }
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const url = id => ROOT + 'chapitres/' + id + '.html';
+/* comparaison sans accents ni signes de translittération (« seance » trouve « Séance ») */
+const fold = t => t.normalize('NFD').replace(/[\u0300-\u036f\u02bf\u02be'’]/g, '').toLowerCase();
 const BMI = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h12v18l-6-4-6 4z"/></svg>';
 const BMF = '<svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2"><path d="M6 3h12v18l-6-4-6 4z"/></svg>';
 const SUN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>';
@@ -28,12 +30,12 @@ function buildToc(){
   const bmset = new Set(S.bm.map(b => b.c));
   TOC.forEach(c => {
     if (c.part !== cur) { cur = c.part; h += `<h5>${parts[cur]}</h5>`; }
-    h += `<a class="it${c.id === CUR ? ' cur' : ''}" href="${url(c.id)}" data-id="${c.id}" data-s="${(c.label + ' ' + c.title).toLowerCase()}"><span class="n">${c.label}</span><span class="t">${c.title}${bmset.has(c.id) ? ' <span class="bm">🔖</span>' : ''}</span><span class="st">${S.read[c.id] ? '✓' : ''}</span></a>`;
+    h += `<a class="it${c.id === CUR ? ' cur' : ''}" href="${url(c.id)}" data-id="${c.id}" data-s="${fold(c.label + ' ' + c.title)}"><span class="n">${c.label}</span><span class="t">${c.title}${bmset.has(c.id) ? ' <span class="bm">🔖</span>' : ''}</span><span class="st">${S.read[c.id] ? '✓' : ''}</span></a>`;
   });
   $('#toc').innerHTML = h;
   const q = $('#q').value; if (q) $('#q').oninput({target: $('#q')});
 }
-$('#q').oninput = e => { const v = e.target.value.toLowerCase().trim(); $$('#toc a.it').forEach(a => a.style.display = !v || a.dataset.s.includes(v) ? '' : 'none'); };
+$('#q').oninput = e => { const v = fold(e.target.value).trim(); $$('#toc a.it').forEach(a => a.style.display = !v || a.dataset.s.includes(v) ? '' : 'none'); };
 function progress(){
   const n = TOC.filter(c => S.read[c.id]).length, p = TOC.length ? Math.round(100 * n / TOC.length) : 0;
   $('#progTxt').textContent = p + ' %'; $('#progBar').style.width = p + '%'; $('#progCnt').textContent = `${n} / ${TOC.length} chapitres lus`;
@@ -121,7 +123,7 @@ const c = $('#toc .cur'), sd = $('#side'); if (c) sd.scrollTop = c.offsetTop - s
 
 /* fenêtre de note au clic sur un numéro */
 (function(){
-  const pop = document.createElement('div'); pop.className = 'npop'; pop.setAttribute('role', 'dialog'); document.body.appendChild(pop);
+  const pop = document.createElement('div'); pop.className = 'npop'; pop.setAttribute('role', 'dialog'); pop.setAttribute('aria-label', 'Note'); document.body.appendChild(pop);
   let openFor = null;
   function close(){ pop.classList.remove('on'); openFor = null; }
   function open(a){
@@ -149,12 +151,14 @@ const c = $('#toc .cur'), sd = $('#side'); if (c) sd.scrollTop = c.offsetTop - s
 (function(){
   const $ = s => document.querySelector(s);
   const ROOT = document.body.dataset.root || '';
-  const standalone = () => matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches || navigator.standalone === true;
+  const inApk = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
+  const standalone = () => inApk || matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches || navigator.standalone === true;
   const st = $('#offSt');
   const setSt = (t, ok) => { if (st) { st.textContent = t; st.classList.toggle('ok', !!ok); } };
 
   /* enregistrement du service worker (http/https seulement) */
-  if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+  if (inApk) setSt('✓ Livre entier disponible hors connexion', true);
+  else if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
     navigator.serviceWorker.addEventListener('message', e => {
       const d = e.data || {};
       if (d.type === 'progress' || d.type === 'status') {

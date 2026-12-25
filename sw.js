@@ -1,6 +1,6 @@
 /* Service worker — lecture hors connexion (fichier généré par build.py) */
 'use strict';
-const VERSION = 'e36869de3a0a';
+const VERSION = 'cd545fcd0b1b';
 const CACHE = 'majalis-ramadan-' + VERSION;
 const FILES = [
  "./",
